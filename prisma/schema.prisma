@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  passwordHash String
+  name         String?
+  username     String      @unique
+  globalAvatar String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  authCodes    AuthCode[]
+  authTokens   AuthToken[]
+}
+
+model OAuthClient {
+  id           String   @id @default(cuid())
+  clientId     String   @unique @default(cuid())
+  clientSecret String
+  name         String
+  redirectUris String[]
+  createdAt    DateTime @default(now())
+}
+
+model AuthCode {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  userId      String
+  clientId    String
+  redirectUri String
+  expiresAt   DateTime
+  used        Boolean  @default(false)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([code])
+  @@index([userId])
+}
+
+model AuthToken {
+  id           String   @id @default(cuid())
+  refreshToken String   @unique
+  userId       String
+  clientId     String
+  expiresAt    DateTime
+  revoked      Boolean  @default(false)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  @@index([refreshToken])
+  @@index([userId])
+}
