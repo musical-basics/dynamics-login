@@ -5,7 +5,8 @@
  *   npx tsx scripts/register-client.ts --name "Musical.bio" --redirectUri "https://musical.bio/api/auth/callback/dynamics"
  */
 
-import "dotenv/config"
+import dotenv from "dotenv"
+dotenv.config({ path: ".env.local" })
 import { PrismaClient } from "@prisma/client"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { randomBytes } from "crypto"
